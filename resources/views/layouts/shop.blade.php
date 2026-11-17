@@ -29,6 +29,13 @@
             --text-muted: #888888;
         }
 
+        .google-icon {
+            background: linear-gradient(135deg, #4285F4 0%, #DB4437 35%, #F4B400 70%, #0F9D58 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
         body {
             font-family: 'Montserrat', sans-serif;
             background-color: #ffffff;
@@ -280,7 +287,7 @@
                         </div>
                     @endif --}}
 
-                    <form method="POST" action="{{ route('login') }}">
+                    <form method="POST" action="{{ url('/login') }}">
                         @csrf
 
                         <!-- Email -->
@@ -320,8 +327,8 @@
                         </div>
                         <div class=" mt-2 mb-2">
                             <a href="{{ route('google.login') }}" class="btn btn-primary w-100 py-2">
-                            <i class="fab fa-google"></i> Google
-                        </a>
+                                <i class="fab fa-google google-icon"></i> Google
+                            </a>
                         </div>
 
                         <button type="submit" class="btn btn-success w-100 py-2">Login</button>
@@ -348,7 +355,7 @@
                 <div class="modal-body p-4 pt-0" style="font-family: 'Crimson Text', serif;">
                     <h3 class="text-center mb-4">Create Account</h3>
 
-                    <form method="POST" action="{{ route('register') }}">
+                    <form method="POST" action="{{ url('/register') }}">
                         @csrf
 
                         <!-- Name -->
@@ -402,7 +409,13 @@
                             <input type="password" name="password_confirmation" class="form-control" required>
                         </div>
 
-                        <button type="submit" class="btn btn-primary w-100 py-2">Register</button>
+                        <div class=" mt-2 mb-2">
+                            <a href="{{ route('google.login') }}" class="btn btn-primary w-100 py-2">
+                                <i class="fab fa-google google-icon"></i> Google
+                            </a>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100 py-2">Register</button>
                     </form>
 
                     <div class="mt-3 text-center">
@@ -493,32 +506,32 @@
             @endif
         });
 
-        const allModals = document.querySelectorAll('.modal');
-        allModals.forEach(modal => {
-            let isXClicked = false;
+        // const allModals = document.querySelectorAll('.modal');
+        // allModals.forEach(modal => {
+        //     let isXClicked = false;
 
-            const closeButtons = modal.querySelectorAll('[data-bs-dismiss="modal"]');
-            closeButtons.forEach(btn => {
-                btn.addEventListener('click', function() {
-                    if (this.hasAttribute('data-bs-target')) {
-                        isXClicked = false;
-                    } else {
-                        isXClicked = true;
-                    }
-                });
-            });
+        //     const closeButtons = modal.querySelectorAll('[data-bs-dismiss="modal"]');
+        //     closeButtons.forEach(btn => {
+        //         btn.addEventListener('click', function() {
+        //             if (this.hasAttribute('data-bs-target')) {
+        //                 isXClicked = false;
+        //             } else {
+        //                 isXClicked = true;
+        //             }
+        //         });
+        //     });
 
-            modal.addEventListener('hidden.bs.modal', function() {
-                if (window.location.pathname.includes('/cart') || window.location.pathname.includes(
-                        '/checkout')) {
-                    return;
-                }
+        //     modal.addEventListener('hidden.bs.modal', function() {
+        //         if (window.location.pathname.includes('/cart') || window.location.pathname.includes(
+        //                 '/checkout')) {
+        //             return;
+        //         }
 
-                if (isXClicked) {
-                    window.location.href = "{{ route('shop.index') }}";
-                }
-            });
-        });
+        //         if (isXClicked) {
+        //             window.location.href = "{{ route('shop.index') }}";
+        //         }
+        //     });
+        // });
     </script>
 </body>
 

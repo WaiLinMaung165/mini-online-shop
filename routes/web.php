@@ -86,6 +86,7 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::post('/products/{product}/rate',[RatingController::class,'store'])->name('products.rate');
 });
 
+
 // User Profile Routes
 // Route::middleware('auth')->group(function () {
 //     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

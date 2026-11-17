@@ -134,25 +134,34 @@
                                                 <button type="button"
                                                     class="btn btn-link p-0 text-decoration-none border-0 bg-transparent d-flex align-items-center gap-2"
                                                     data-bs-toggle="modal" data-bs-target="#ratingModal">
-                                                    <div class="text-warning" style="font-size: 15px;">
+
+                                                    <div class="text-warning product-star-container" style="font-size: 15px;">
+                                                        @php
+                                                            $avg = $avgRating;
+                                                        @endphp
                                                         @for ($i = 1; $i <= 5; $i++)
-                                                            @if ($i <= round($avgRating))
-                                                                <i class="fa-solid fa-star"></i>
+                                                            @if ($i <= floor($avg))
+                                                                <i class="fa-solid fa-star"></i> <!-- Solid Star -->
+                                                            @elseif ($i == ceil($avg) && $avg - floor($avg) >= 0.3)
+                                                                <i class="fa-solid fa-star-half-stroke"></i> <!-- Half Star -->
                                                             @else
-                                                                <i class="fa-regular fa-star"></i>
+                                                                <i class="fa-regular fa-star"></i> <!-- Empty Star -->
                                                             @endif
                                                         @endfor
                                                     </div>
-                                                    <span class="fw-bold text-dark"
+
+                                                    <span class="fw-bold text-dark avg-rating-value"
                                                         style="font-size: 15px;">{{ number_format($avgRating, 1) }}</span>
-                                                    <span class="text-muted small"
+
+                                                    <span class="text-muted small rating-count-value"
                                                         style="font-size: 12px;">({{ $ratingCount }})</span>
                                                 </button>
                                             @else
                                                 <label class="form-label fw-bold text-dark small mb-1 d-block text-end"
                                                     style="font-size: 12px;">Rating:</label>
                                                 <div class="d-flex align-items-center justify-content-end gap-2">
-                                                    <div class="text-warning" style="font-size: 15px;">
+
+                                                    <div class="text-warning product-star-container" style="font-size: 15px;">
                                                         @for ($i = 1; $i <= 5; $i++)
                                                             @if ($i <= round($avgRating))
                                                                 <i class="fa-solid fa-star"></i>
@@ -161,9 +170,11 @@
                                                             @endif
                                                         @endfor
                                                     </div>
-                                                    <span class="fw-bold text-dark"
+
+                                                    <span class="fw-bold text-dark avg-rating-value"
                                                         style="font-size: 15px;">{{ number_format($avgRating, 1) }}</span>
-                                                    <span class="text-muted small"
+
+                                                    <span class="text-muted small rating-count-value"
                                                         style="font-size: 12px;">({{ $ratingCount }})</span>
                                                 </div>
                                             @endauth
@@ -174,7 +185,7 @@
                                 <!-- Add to Cart Button -->
                                 <div>
                                     @if ($stock > 0)
-                                        <button
+                                        <button type="button" id="add-to-cart-btn"
                                             class="btn btn-success btn-md rounded-pill fw-semibold text-white w-100 shadow-sm py-2"
                                             style="font-size: 14px;">
                                             <i class="fa-solid fa-cart-shopping me-2"></i> Add to Cart
@@ -372,9 +383,7 @@
                             <div class="star-rating-modal justify-content-center mb-3">
                                 @for ($i = 5; $i >= 1; $i--)
                                     <input type="radio" id="star{{ $i }}" name="rating"
-                                        value="{{ $i }}"
-                                        onchange="document.getElementById('rating-form').submit()"
-                                        {{ $userRatingVal == $i ? 'checked' : '' }} />
+                                        value="{{ $i }}" {{ $userRatingVal == $i ? 'checked' : '' }} />
                                     <label for="star{{ $i }}" title="{{ $i }} stars">
                                         <i class="fa-solid fa-star fs-2 mx-1"></i>
                                     </label>
@@ -427,7 +436,7 @@
         }
     </style>
 
-    <!-- SweetAlert2 & AJAX Add to Cart Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         function incrementQty(maxStock) {
@@ -458,7 +467,7 @@
 
         // --- AJAX Add to Cart Logic ---
         document.addEventListener('DOMContentLoaded', function() {
-            const addToCartBtn = document.querySelector('.btn-success.w-100');
+            const addToCartBtn = document.getElementById('add-to-cart-btn');
 
             if (addToCartBtn) {
                 addToCartBtn.addEventListener('click', function() {
@@ -479,34 +488,46 @@
                                 quantity: quantity
                             })
                         })
-                        .then(response => response.json())
-                        .then(data => {
+                        .then(response => {
+                            return response.json().then(data => {
+                                return {
+                                    ok: response.ok,
+                                    status: response.status,
+                                    body: data
+                                };
+                            });
+                        })
+                        .then(({
+                            ok,
+                            status,
+                            body
+                        }) => {
                             addToCartBtn.disabled = false;
                             addToCartBtn.innerHTML =
                                 `<i class="fa-solid fa-cart-shopping me-2"></i> Add to Cart`;
 
-                            if (data.success) {
+                            if (ok && body.success) {
                                 Swal.fire({
                                     toast: true,
                                     position: 'top-end',
                                     icon: 'success',
-                                    title: data.message,
+                                    title: body.message,
                                     showConfirmButton: false,
                                     timer: 2000
                                 });
 
                                 const cartCountBadge = document.getElementById('cart-count');
                                 if (cartCountBadge) {
-                                    cartCountBadge.innerText = data.cartCount;
+                                    cartCountBadge.innerText = body.cartCount;
                                 }
                             } else {
                                 Swal.fire({
                                     toast: true,
                                     position: 'top-end',
                                     icon: 'error',
-                                    title: data.message || 'Something went wrong!',
+                                    title: body.message || 'Something went wrong!',
                                     showConfirmButton: false,
-                                    timer: 2000
+                                    timer: 2500
                                 });
                             }
                         })
@@ -520,13 +541,83 @@
                                 toast: true,
                                 position: 'top-end',
                                 icon: 'error',
-                                title: 'An error occurred. Please try again.',
+                                title: 'Network or server error occurred.',
                                 showConfirmButton: false,
                                 timer: 2000
                             });
                         });
                 });
             }
+        });
+
+        $(document).ready(function() {
+            $('.star-rating-modal input[type="radio"]').on('change', function() {
+                let form = $('#rating-form');
+                let actionUrl = form.attr('action');
+                let formData = form.serialize();
+
+                $('.star-rating-modal input').prop('disabled', true);
+
+                $.ajax({
+                    url: actionUrl,
+                    type: 'POST',
+                    data: formData,
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    success: function(response) {
+                        $('.star-rating-modal input').prop('disabled', false);
+
+                        if (response.success) {
+                            $('#ratingModal').modal('hide');
+
+                            Swal.fire({
+                                toast: true,
+                                position: 'top-end',
+                                icon: 'success',
+                                title: response.message,
+                                showConfirmButton: false,
+                                timer: 2000
+                            });
+
+                            let avgRating = Number(response.avgRating);
+                            let ratingCount = response.ratingCount;
+
+                            $('.avg-rating-value').text(avgRating.toFixed(1));
+                            $('.rating-count-value').text('(' + ratingCount + ')');
+
+                            let starsHtml = '';
+                            for (let i = 1; i <= 5; i++) {
+                                if (i <= Math.floor(avgRating)) {
+                                    starsHtml += `<i class="fa-solid fa-star"></i>`;
+                                } else if (i === Math.ceil(avgRating) && (avgRating - Math
+                                        .floor(avgRating)) >= 0.3) {
+                                    starsHtml += `<i class="fa-solid fa-star-half-stroke"></i>`;
+                                } else {
+                                    starsHtml += `<i class="fa-regular fa-star"></i>`;
+                                }
+                            }
+                            $('.product-star-container').html(starsHtml);
+                        }
+                    },
+                    error: function(xhr) {
+                        $('.star-rating-modal input').prop('disabled', false);
+                        let errorMsg = 'Something went wrong!';
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            errorMsg = xhr.responseJSON.message;
+                        }
+
+                        Swal.fire({
+                            toast: true,
+                            position: 'top-end',
+                            icon: 'error',
+                            title: errorMsg,
+                            showConfirmButton: false,
+                            timer: 2500
+                        });
+                    }
+                });
+            });
         });
 
         function toggleEdit(id) {
@@ -556,19 +647,9 @@
                     const form = document.getElementById('delete-form-' + id);
                     if (form) {
                         form.submit();
-                    } else {
-                        console.error('Delete form not found for ID: ' + id);
                     }
                 }
             });
-
-            function submitRatingForm(ratingVal) {
-                const radioBtn = document.getElementById('star' + ratingVal);
-                if (radioBtn) {
-                    radioBtn.checked = true;
-                    document.getElementById('rating-form').submit();
-                }
-            }
         }
     </script>
 @endsection

@@ -45,53 +45,54 @@ class CartController extends Controller
 
     public function store(Request $request)
     {
-        $productId = $request->input('product_id');
-        $quantity = (int) $request->input('quantity', 1);
+        try {
+            $productId = $request->input('product_id');
+            $quantity = (int) $request->input('quantity', 1);
 
-        $product = Product::findOrFail($productId);
-        $availableStock = $product->inventory->stock_quantity ?? 0;
+            $product = Product::findOrFail($productId);
+            $availableStock = $product->inventory->stock_quantity ?? 0;
 
-        $cart = session()->get('cart', []);
-        $currentCartQuantity = isset($cart[$productId]) ? (int) $cart[$productId]['quantity'] : 0;
+            $cart = session()->get('cart', []);
+            $currentCartQuantity = isset($cart[$productId]) ? (int) $cart[$productId]['quantity'] : 0;
 
-        if (($currentCartQuantity + $quantity) > $availableStock) {
-            if ($request->ajax() || $request->wantsJson()) {
+            if (($currentCartQuantity + $quantity) > $availableStock) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Insufficient stock available!',
+                    'message' => 'Insufficient stock available!'
                 ], 422);
             }
-            return redirect()->back()->with('error', 'Insufficient stock available.');
-        }
 
-        if (isset($cart[$productId])) {
-            $cart[$productId]['quantity'] = (int) $cart[$productId]['quantity'] + $quantity;
-        } else {
-            $cart[$productId] = [
-                "name" => $product->name,
-                "quantity" => $quantity,
-                "price" => $product->price,
-                "image" => $product->image,
-                "slug" => $product->slug
-            ];
-        }
+            if (isset($cart[$productId])) {
+                $cart[$productId]['quantity'] = (int) $cart[$productId]['quantity'] + $quantity;
+            } else {
+                $cart[$productId] = [
+                    "name" => $product->name,
+                    "quantity" => $quantity,
+                    "price" => $product->price,
+                    "image" => $product->image,
+                    "slug" => $product->slug
+                ];
+            }
 
-        session()->put('cart', $cart);
+            session()->put('cart', $cart);
 
-        $cartCount = 0;
-        foreach ($cart as $item) {
-            $cartCount += (int) $item['quantity'];
-        }
+            $cartCount = 0;
+            foreach ($cart as $item) {
+                $cartCount += (int) $item['quantity'];
+            }
 
-        if ($request->ajax() || $request->wantsJson()) {
             return response()->json([
                 'success' => true,
                 'message' => 'Product added to cart successfully!',
                 'cartCount' => $cartCount
             ]);
-        }
 
-        return redirect()->back();
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Server Error: ' . $e->getMessage()
+            ], 500);
+        }
     }
 
     public function update(Request $request, string $id)
@@ -109,7 +110,7 @@ class CartController extends Controller
                     return response()->json([
                         'success' => false,
                         'message' => 'Insufficient stock available! (Available: ' . $availableStock . ' units)'
-                    ]);
+                    ], 422);
                 }
                 return redirect()->back()->with('error', 'Insufficient stock available.');
             }
