@@ -1,13 +1,13 @@
 @extends('layouts.admin')
 
-@section('title', 'Edit Permissions Assignment - Ruiz Admin')
+@section('title', __('messages.edit_permissions_assignment_title'))
 
 @section('content')
     <div class="container-fluid px-4 py-3">
 
         <div class="mb-4 text-center">
-            <h4 class="fw-bold text-dark mb-1">Edit Permissions for <span class="text-primary text-uppercase">{{ $role->name }}</span></h4>
-            <p class="text-muted small mb-0">Update module permissions for this system role using cards.</p>
+            <h4 class="fw-bold text-dark mb-1">{{ __('messages.edit_permissions_for') }} <span class="text-primary text-uppercase">{{ $role->name }}</span></h4>
+            <p class="text-muted small mb-0">{{ __('messages.edit_permissions_subtitle') }}</p>
         </div>
 
         <div class="row justify-content-center">
@@ -20,13 +20,13 @@
 
                             <!-- Selected Role Display (Disabled) -->
                             <div class="mb-4">
-                                <label class="form-label fw-semibold text-secondary small">Target Role</label>
+                                <label class="form-label fw-semibold text-secondary small">{{ __('messages.target_role') }}</label>
                                 <input type="text" class="form-control bg-light fw-bold text-uppercase" value="{{ $role->name }}" disabled>
                             </div>
 
                             <!-- Module Cards with "Select All" Checkboxes -->
                             <div class="mb-4">
-                                <label class="form-label fw-semibold text-secondary small mb-3">Module Permissions (Select by Cards)</label>
+                                <label class="form-label fw-semibold text-secondary small mb-3">{{ __('messages.module_permissions') }}</label>
 
                                 <div class="row g-3">
 
@@ -34,10 +34,10 @@
                                     <div class="col-md-6">
                                         <div class="card border shadow-sm h-100">
                                             <div class="card-header bg-light py-2 d-flex justify-content-between align-items-center fw-bold text-dark">
-                                                <span><i class="fa-solid fa-folder-open me-1 text-warning"></i> Category Module</span>
+                                                <span><i class="fa-solid fa-folder-open me-1 text-warning"></i> {{ __('messages.category_module') }}</span>
                                                 <div class="form-check m-0">
                                                     <input class="form-check-input select-all-module" type="checkbox" id="selectAllCategory" data-target="category-perms">
-                                                    <label class="form-check-label small text-muted fw-normal" for="selectAllCategory">Select All</label>
+                                                    <label class="form-check-label small text-muted fw-normal" for="selectAllCategory">{{ __('messages.select_all') }}</label>
                                                 </div>
                                             </div>
                                             <div class="card-body">
@@ -59,10 +59,10 @@
                                     <div class="col-md-6">
                                         <div class="card border shadow-sm h-100">
                                             <div class="card-header bg-light py-2 d-flex justify-content-between align-items-center fw-bold text-dark">
-                                                <span><i class="fa-solid fa-clock me-1 text-primary"></i> Watch / Product Module</span>
+                                                <span><i class="fa-solid fa-clock me-1 text-primary"></i> {{ __('messages.watch_product_module') }}</span>
                                                 <div class="form-check m-0">
                                                     <input class="form-check-input select-all-module" type="checkbox" id="selectAllProduct" data-target="product-perms">
-                                                    <label class="form-check-label small text-muted fw-normal" for="selectAllProduct">Select All</label>
+                                                    <label class="form-check-label small text-muted fw-normal" for="selectAllProduct">{{ __('messages.select_all') }}</label>
                                                 </div>
                                             </div>
                                             <div class="card-body">
@@ -84,10 +84,10 @@
                                     <div class="col-md-6">
                                         <div class="card border shadow-sm h-100">
                                             <div class="card-header bg-light py-2 d-flex justify-content-between align-items-center fw-bold text-dark">
-                                                <span><i class="fa-solid fa-bag-shopping me-1 text-success"></i> Order Module</span>
+                                                <span><i class="fa-solid fa-bag-shopping me-1 text-success"></i> {{ __('messages.order_module') }}</span>
                                                 <div class="form-check m-0">
                                                     <input class="form-check-input select-all-module" type="checkbox" id="selectAllOrder" data-target="order-perms">
-                                                    <label class="form-check-label small text-muted fw-normal" for="selectAllOrder">Select All</label>
+                                                    <label class="form-check-label small text-muted fw-normal" for="selectAllOrder">{{ __('messages.select_all') }}</label>
                                                 </div>
                                             </div>
                                             <div class="card-body">
@@ -109,10 +109,10 @@
                                     <div class="col-md-6">
                                         <div class="card border shadow-sm h-100">
                                             <div class="card-header bg-light py-2 d-flex justify-content-between align-items-center fw-bold text-dark">
-                                                <span><i class="fa-solid fa-users me-1 text-info"></i> User Module</span>
+                                                <span><i class="fa-solid fa-users me-1 text-info"></i> {{ __('messages.user_module') }}</span>
                                                 <div class="form-check m-0">
                                                     <input class="form-check-input select-all-module" type="checkbox" id="selectAllUser" data-target="user-perms">
-                                                    <label class="form-check-label small text-muted fw-normal" for="selectAllUser">Select All</label>
+                                                    <label class="form-check-label small text-muted fw-normal" for="selectAllUser">{{ __('messages.select_all') }}</label>
                                                 </div>
                                             </div>
                                             <div class="card-body">
@@ -134,10 +134,10 @@
                                     <div class="col-md-6">
                                         <div class="card border shadow-sm h-100">
                                             <div class="card-header bg-light py-2 d-flex justify-content-between align-items-center fw-bold text-dark">
-                                                <span><i class="fa-solid fa-headset me-1 text-danger"></i> Support Module</span>
+                                                <span><i class="fa-solid fa-headset me-1 text-danger"></i> {{ __('messages.support_module') }}</span>
                                                 <div class="form-check m-0">
                                                     <input class="form-check-input select-all-module" type="checkbox" id="selectAllSupport" data-target="support-perms">
-                                                    <label class="form-check-label small text-muted fw-normal" for="selectAllSupport">Select All</label>
+                                                    <label class="form-check-label small text-muted fw-normal" for="selectAllSupport">{{ __('messages.select_all') }}</label>
                                                 </div>
                                             </div>
                                             <div class="card-body">
@@ -159,10 +159,10 @@
                                     <div class="col-md-6">
                                         <div class="card border shadow-sm h-100">
                                             <div class="card-header bg-light py-2 d-flex justify-content-between align-items-center fw-bold text-dark">
-                                                <span><i class="fa-solid fa-shield-halved me-1 text-secondary"></i> General Permissions</span>
+                                                <span><i class="fa-solid fa-shield-halved me-1 text-secondary"></i> {{ __('messages.general_permissions') }}</span>
                                                 <div class="form-check m-0">
                                                     <input class="form-check-input select-all-module" type="checkbox" id="selectAllGeneral" data-target="general-perms">
-                                                    <label class="form-check-label small text-muted fw-normal" for="selectAllGeneral">Select All</label>
+                                                    <label class="form-check-label small text-muted fw-normal" for="selectAllGeneral">{{ __('messages.select_all') }}</label>
                                                 </div>
                                             </div>
                                             <div class="card-body">
@@ -185,9 +185,9 @@
 
                             <!-- Action Buttons -->
                             <div class="d-flex justify-content-end gap-2">
-                                <a href="{{ route('admin.permissions.index') }}" class="btn btn-light px-4 py-2">Cancel</a>
+                                <a href="{{ route('admin.permissions.index') }}" class="btn btn-light px-4 py-2">{{ __('messages.cancel') }}</a>
                                 <button type="submit" class="btn btn-primary fw-semibold px-4 py-2">
-                                    <i class="fa-solid fa-sync me-1"></i> Update Assignment
+                                    <i class="fa-solid fa-sync me-1"></i> {{ __('messages.update_assignment') }}
                                 </button>
                             </div>
                         </form>

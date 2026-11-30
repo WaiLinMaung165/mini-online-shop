@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="container-fluid py-4">
-    <h3 class="fw-bold mb-4">Edit Payment Method</h3>
+    <h3 class="fw-bold mb-4">{{ __('messages.edit_payment_method') }}</h3>
 
     <div class="row justify-content-center">
         <div class="card border-0 shadow-sm rounded-4 col-md-8">
@@ -13,7 +13,7 @@
 
                     <!-- Payment Name -->
                     <div class="mb-3">
-                        <label class="form-label">Payment Name</label>
+                        <label class="form-label">{{ __('messages.payment_name') }}</label>
                         <input type="text" name="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name', $paymentMethod->name) }}" required>
                         @error('name')
                             <div class="invalid-feedback">{{ $message }}</div>
@@ -22,7 +22,7 @@
 
                     <!-- Account Name -->
                     <div class="mb-3">
-                        <label class="form-label">Account Name</label>
+                        <label class="form-label">{{ __('messages.account_name') }}</label>
                         <input type="text" name="account_name" class="form-control @error('account_name') is-invalid @enderror" value="{{ old('account_name', $paymentMethod->account_name) }}" required>
                         @error('account_name')
                             <div class="invalid-feedback">{{ $message }}</div>
@@ -31,7 +31,7 @@
 
                     <!-- Account Number / Phone -->
                     <div class="mb-3">
-                        <label class="form-label">Account Number / Phone</label>
+                        <label class="form-label">{{ __('messages.account_number_phone') }}</label>
                         <input type="text" name="account_number" class="form-control @error('account_number') is-invalid @enderror" value="{{ old('account_number', $paymentMethod->account_number) }}" required>
                         @error('account_number')
                             <div class="invalid-feedback">{{ $message }}</div>
@@ -40,7 +40,7 @@
 
                     <!-- QR Code Image -->
                     <div class="mb-3">
-                        <label class="form-label">QR Code Image</label>
+                        <label class="form-label">{{ __('messages.qr_code_image') }}</label>
                         @if($paymentMethod->qr_image)
                             <div class="mb-2">
                                 <img src="{{ asset('storage/' . $paymentMethod->qr_image) }}" alt="QR" width="80" class="rounded shadow-sm">
@@ -55,12 +55,12 @@
                     <!-- Is Active Checkbox -->
                     <div class="mb-3 form-check">
                         <input type="checkbox" name="is_active" class="form-check-input" id="isActive" value="1" {{ old('is_active', $paymentMethod->is_active) ? 'checked' : '' }}>
-                        <label class="form-check-label" for="isActive">Is Active</label>
+                        <label class="form-check-label" for="isActive">{{ __('messages.is_active') }}</label>
                     </div>
 
                     <!-- Buttons -->
-                    <button type="submit" class="btn btn-primary px-4">Update Payment Method</button>
-                    <a href="{{ route('admin.payment_methods.index') }}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-4">{{ __('messages.update_payment_method') }}</button>
+                    <a href="{{ route('admin.payment_methods.index') }}" class="btn btn-secondary">{{ __('messages.cancel') }}</a>
                 </form>
             </div>
         </div>

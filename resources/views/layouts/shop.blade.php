@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>@yield('title', 'Ruiz - Watch Store')</title>
+    <title>@yield('title', __('messages.shop_default_title'))</title>
 
     <!-- Bootstrap 5 CSS CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -256,6 +256,15 @@
         @yield('content')
     </main>
 
+    @guest
+        @if (!request()->routeIs('blogs.*'))
+            @include('layouts.blogs')
+        @endif
+
+        @include('layouts.about')
+        @include('layouts.contact')
+    @endguest
+
     <!-- Footer -->
     @guest
         @include('layouts.footer')
@@ -273,26 +282,20 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4 pt-0" style="font-family: 'Crimson Text', serif;">
-                    <h3 class="text-center mb-4">Welcome Back</h3>
+                    <h3 class="text-center mb-4">{{ __('messages.welcome_back') }}</h3>
 
-                    {{-- <!-- Session Status -->
                     @if (session('status'))
-                        <div class="alert alert-success mb-3">{{ session('status') }}</div>
-                    @endif
-
-                    <!-- General Login Error -->
-                    @if ($errors->has('email') && !old('name') && $errors->first('email'))
-                        <div class="alert alert-danger py-2 mb-3" style="font-size: 14px;">
-                            {{ $errors->first('email') }}
+                        <div class="alert alert-success mb-3" style="font-size: 14px;">
+                            {{ session('status') }}
                         </div>
-                    @endif --}}
+                    @endif
 
                     <form method="POST" action="{{ url('/login') }}">
                         @csrf
 
                         <!-- Email -->
                         <div class="mb-3 text-start">
-                            <label class="form-label">Email Address</label>
+                            <label class="form-label">{{ __('messages.email_address') }}</label>
                             <input type="email" name="login-email"
                                 class="form-control @error('login-email') is-invalid @enderror"
                                 value="{{ old('login-email') }}" required autofocus>
@@ -303,7 +306,7 @@
 
                         <!-- Password -->
                         <div class="mb-3 text-start">
-                            <label class="form-label">Password</label>
+                            <label class="form-label">{{ __('messages.password') }}</label>
                             <input type="password" name="login-password"
                                 class="form-control @error('login-password') is-invalid @enderror" required>
                             @error('login-password')
@@ -315,29 +318,29 @@
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <div class="form-check text-start">
                                 <input type="checkbox" name="remember" class="form-check-input" id="remember">
-                                <label class="form-check-label" for="remember">Remember me</label>
+                                <label class="form-check-label" for="remember">{{ __('messages.remember_me') }}</label>
                             </div>
                             <div>
                                 <a href="#" class="text-decoration-none" style="font-size: 14px;"
                                     data-bs-toggle="modal" data-bs-target="#forgotPasswordModal"
                                     data-bs-dismiss="modal">
-                                    Forgot password?
+                                    {{ __('messages.forgot_password') }}
                                 </a>
                             </div>
                         </div>
-                        <div class=" mt-2 mb-2">
+                        <div class="mt-2 mb-2">
                             <a href="{{ route('google.login') }}" class="btn btn-primary w-100 py-2">
-                                <i class="fab fa-google google-icon"></i> Google
+                                <i class="fab fa-google google-icon"></i> {{ __('messages.google_btn') }}
                             </a>
                         </div>
 
-                        <button type="submit" class="btn btn-success w-100 py-2">Login</button>
+                        <button type="submit" class="btn btn-success w-100 py-2">{{ __('messages.login') }}</button>
                     </form>
 
                     <div class="mt-3 text-center">
                         <a href="#" class="text-decoration-none" data-bs-toggle="modal"
                             data-bs-target="#registerModal" data-bs-dismiss="modal">
-                            Don't have an account? Register
+                            {{ __('messages.no_account_register') }}
                         </a>
                     </div>
                 </div>
@@ -353,14 +356,14 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4 pt-0" style="font-family: 'Crimson Text', serif;">
-                    <h3 class="text-center mb-4">Create Account</h3>
+                    <h3 class="text-center mb-4">{{ __('messages.create_account') }}</h3>
 
                     <form method="POST" action="{{ url('/register') }}">
                         @csrf
 
                         <!-- Name -->
                         <div class="mb-3 text-start">
-                            <label class="form-label">Full Name</label>
+                            <label class="form-label">{{ __('messages.full_name') }}</label>
                             <input type="text" name="name"
                                 class="form-control @error('name') is-invalid @enderror" value="{{ old('name') }}"
                                 required autofocus>
@@ -371,7 +374,7 @@
 
                         <!-- Email -->
                         <div class="mb-3 text-start">
-                            <label class="form-label">Email Address</label>
+                            <label class="form-label">{{ __('messages.email_address') }}</label>
                             <input type="email" name="email"
                                 class="form-control @error('email') is-invalid @enderror"
                                 value="{{ old('name') ? old('email') : '' }}" required>
@@ -384,7 +387,7 @@
 
                         <!-- Phone -->
                         <div class="mb-3 text-start">
-                            <label class="form-label">Phone Number</label>
+                            <label class="form-label">{{ __('messages.phone_number') }}</label>
                             <input type="text" name="phone"
                                 class="form-control @error('phone') is-invalid @enderror" value="{{ old('phone') }}"
                                 required>
@@ -395,7 +398,7 @@
 
                         <!-- Password -->
                         <div class="mb-3 text-start">
-                            <label class="form-label">Password</label>
+                            <label class="form-label">{{ __('messages.password') }}</label>
                             <input type="password" name="password"
                                 class="form-control @error('password') is-invalid @enderror" required>
                             @error('password')
@@ -405,23 +408,24 @@
 
                         <!-- Confirm Password -->
                         <div class="mb-3 text-start">
-                            <label class="form-label">Confirm Password</label>
+                            <label class="form-label">{{ __('messages.confirm_password') }}</label>
                             <input type="password" name="password_confirmation" class="form-control" required>
                         </div>
 
-                        <div class=" mt-2 mb-2">
+                        <div class="mt-2 mb-2">
                             <a href="{{ route('google.login') }}" class="btn btn-primary w-100 py-2">
-                                <i class="fab fa-google google-icon"></i> Google
+                                <i class="fab fa-google google-icon"></i> {{ __('messages.google_btn') }}
                             </a>
                         </div>
 
-                        <button type="submit" class="btn btn-success w-100 py-2">Register</button>
+                        <button type="submit"
+                            class="btn btn-success w-100 py-2">{{ __('messages.register') }}</button>
                     </form>
 
                     <div class="mt-3 text-center">
                         <a href="#" class="text-decoration-none" data-bs-toggle="modal"
                             data-bs-target="#loginModal" data-bs-dismiss="modal">
-                            Already have an account? Login
+                            {{ __('messages.already_have_account_login') }}
                         </a>
                     </div>
                 </div>
@@ -438,10 +442,9 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4 pt-0" style="font-family: 'Crimson Text', serif;">
-                    <h3 class="text-center mb-3">Reset Password</h3>
+                    <h3 class="text-center mb-3">{{ __('messages.reset_password') }}</h3>
                     <p class="text-muted text-center mb-4" style="font-size: 14px;">
-                        Forgot your password? No problem. Just let us know your email address and we will email you a
-                        password reset link.
+                        {{ __('messages.forgot_password_desc') }}
                     </p>
 
                     <!-- Session Status -->
@@ -456,7 +459,7 @@
 
                         <!-- Email Address -->
                         <div class="mb-3 text-start">
-                            <label class="form-label">Email Address</label>
+                            <label class="form-label">{{ __('messages.email_address') }}</label>
                             <input type="email" name="email"
                                 class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}"
                                 required autofocus>
@@ -465,45 +468,122 @@
                             @enderror
                         </div>
 
-                        <button type="submit" class="btn btn-dark w-100 py-2">Email Password Reset Link</button>
+                        <button type="submit"
+                            class="btn btn-dark w-100 py-2">{{ __('messages.email_password_reset_link') }}</button>
                     </form>
 
                     <div class="mt-3 text-center">
                         <a href="#" class="text-decoration-none text-dark" data-bs-toggle="modal"
                             data-bs-target="#loginModal" data-bs-dismiss="modal">
-                            Back to Login
+                            {{ __('messages.back_to_login') }}
                         </a>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- 4. Reset Password Modal -->
+    <div class="modal fade" id="resetPasswordModal" tabindex="-1" aria-labelledby="resetPasswordModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-sm">
+                <div class="modal-header border-0 pb-0">
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4 pt-0" style="font-family: 'Crimson Text', serif;">
+                    <h3 class="text-center mb-3">Reset Password</h3>
+
+                    @if ($errors->any() && (request()->route('token') || old('token')))
+                        <div class="alert alert-danger" style="font-size: 14px;">
+                            <ul class="mb-0">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    <form method="POST" action="{{ route('password.store') }}">
+                        @csrf
+
+                        <!-- Password Reset Token -->
+                        <input type="hidden" name="token"
+                            value="{{ session('reset_token') ?? (request()->route('token') ?? old('token')) }}">
+
+                        <!-- Email Address -->
+                        <div class="mb-3 text-start">
+                            <label class="form-label">{{ __('messages.email_address') }}</label>
+                            <input type="email" name="email"
+                                class="form-control @error('email') is-invalid @enderror"
+                                value="{{ old('email', session('reset_email') ?? request('email')) }}" required
+                                autofocus>
+                        </div>
+
+                        <!-- New Password -->
+                        <div class="mb-3 text-start">
+                            <label class="form-label">New Password</label>
+                            <input type="password" name="password"
+                                class="form-control @error('password') is-invalid @enderror" required>
+                        </div>
+
+                        <!-- Confirm Password -->
+                        <div class="mb-3 text-start">
+                            <label class="form-label">{{ __('messages.confirm_password') }}</label>
+                            <input type="password" name="password_confirmation" class="form-control" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-dark w-100 py-2">
+                            Update Password
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Bootstrap 5 JS Bundle CDN -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
         document.addEventListener("DOMContentLoaded", function() {
-            @if (
-                $errors->has('name') ||
-                    $errors->has('phone') ||
-                    $errors->has('email') ||
-                    $errors->has('password') ||
-                    $errors->has('password_confirmation'))
-                @if (!$errors->has('login-email') && !$errors->has('login-password'))
-                    var registerModal = new bootstrap.Modal(document.getElementById('registerModal'));
-                    registerModal.show();
-                @endif
-            @endif
 
-            @if ($errors->has('login-email') || $errors->has('login-password'))
-                var loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
-                loginModal.show();
+        @if (
+            $errors->has('name') ||
+                $errors->has('phone') ||
+                $errors->has('password_confirmation') ||
+                ($errors->has('password') && !old('token')) ||
+                ($errors->has('email') && (old('name') || old('phone'))))
+            @if (!$errors->has('login-email') && !$errors->has('login-password'))
+                var registerModal = new bootstrap.Modal(document.getElementById('registerModal'));
+                registerModal.show();
             @endif
+        @endif
 
-            @if (session('status') || ($errors->has('email') && !old('name') && !old('login-email')))
-                var forgotPasswordModal = new bootstrap.Modal(document.getElementById('forgotPasswordModal'));
-                forgotPasswordModal.show();
-            @endif
+        @if ($errors->has('login-email') || $errors->has('login-password') || session('status') === __('passwords.reset'))
+            var loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
+            loginModal.show();
+        @elseif (session('status') || ($errors->has('email') && !old('name') && !old('login-email')))
+            var forgotPasswordModal = new bootstrap.Modal(document.getElementById('forgotPasswordModal'));
+            forgotPasswordModal.show();
+        @endif
+
+        const forgotModalEl = document.getElementById('forgotPasswordModal');
+        const resetModalEl = document.getElementById('resetPasswordModal');
+
+        @if (session('reset_token') || request()->route('token') || ($errors->has('password') && old('token')))
+            if (resetModalEl) {
+                if (forgotModalEl) {
+                    const existingForgot = bootstrap.Modal.getInstance(forgotModalEl);
+                    if (existingForgot) {
+                        existingForgot.hide();
+                    }
+                }
+
+                const resetModal = bootstrap.Modal.getOrCreateInstance(resetModalEl);
+                resetModal.show();
+            }
+        @endif
         });
 
         // const allModals = document.querySelectorAll('.modal');

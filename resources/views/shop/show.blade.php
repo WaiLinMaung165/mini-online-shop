@@ -9,7 +9,7 @@
         <div class="mb-4">
             <a href="{{ route('shop.index') }}#back-to-collection" class="text-decoration-none text-dark fw-semibold"
                 style="font-size: 14px;">
-                <i class="fa-solid fa-arrow-left me-2"></i> Back to Collection
+                <i class="fa-solid fa-arrow-left me-2"></i> {{ __('messages.back_to_collection') }}
             </a>
         </div>
 
@@ -30,7 +30,7 @@
                                 @else
                                     <div class="text-white-50 text-center">
                                         <i class="fa-solid fa-image fa-3x mb-2"></i>
-                                        <div class="small">No Image Available</div>
+                                        <div class="small">{{ __('messages.no_image_available') }}</div>
                                     </div>
                                 @endif
 
@@ -38,18 +38,18 @@
                                 <div class="position-absolute top-0 start-0 m-3 d-flex flex-column gap-1 z-index-1">
                                     <span class="badge bg-success text-white px-2 py-1"
                                         style="font-size: 11px; border-radius: 4px;">
-                                        {{ $product->category->name ?? 'Watch' }}
+                                        {{ $product->category->name ?? __('messages.watch_default') }}
                                     </span>
 
                                     @if ($product->gender == 'men')
                                         <span class="badge bg-primary text-white px-2 py-1"
-                                            style="font-size: 11px; border-radius: 4px;">Men</span>
+                                            style="font-size: 11px; border-radius: 4px;">{{ __('messages.men') }}</span>
                                     @elseif($product->gender == 'women')
                                         <span class="badge bg-danger text-white px-2 py-1"
-                                            style="font-size: 11px; border-radius: 4px;">Women</span>
+                                            style="font-size: 11px; border-radius: 4px;">{{ __('messages.women') }}</span>
                                     @else
                                         <span class="badge bg-secondary text-white px-2 py-1"
-                                            style="font-size: 11px; border-radius: 4px;">Unisex</span>
+                                            style="font-size: 11px; border-radius: 4px;">{{ __('messages.unisex') }}</span>
                                     @endif
                                 </div>
                             </div>
@@ -70,31 +70,49 @@
                                 @endphp
                                 <div class="mb-3 d-flex align-items-center flex-wrap gap-2">
                                     @if ($stock == 0)
-                                        <span class="badge bg-danger px-2 py-1" style="font-size: 11px;">Out of Stock</span>
+                                        <span class="badge bg-danger px-2 py-1"
+                                            style="font-size: 11px;">{{ __('messages.out_of_stock') }}</span>
                                     @elseif ($stock < 3)
-                                        <span class="badge bg-warning text-dark px-2 py-1" style="font-size: 11px;">Low
-                                            Stock ({{ $stock }} left)</span>
+                                        <span class="badge bg-warning text-dark px-2 py-1"
+                                            style="font-size: 11px;">{{ __('messages.low_stock_badge') }}
+                                            ({{ $stock }} {{ __('messages.units_left') }})</span>
                                     @else
-                                        <span class="badge bg-secondary px-2 py-1" style="font-size: 11px;">In Stock</span>
+                                        <span class="badge bg-secondary px-2 py-1"
+                                            style="font-size: 11px;">{{ __('messages.in_stock') }}</span>
                                     @endif
 
                                     <span class="text-muted small" style="font-size: 12px;">
-                                        (Available: <span class="text-dark fw-bold">{{ $stock }}</span> units)
+                                        ({{ __('messages.available_units') }}: <span
+                                            class="text-dark fw-bold">{{ $stock }}</span>
+                                        {{ __('messages.units') }})
                                     </span>
                                 </div>
 
                                 <!-- Price -->
+                                @php
+                                    $activeCurrency = session('currency', 'USD') === 'MMK' ? 'MMK' : 'USD';
+                                    $usdToMmkRate = (float) config('shop.usd_to_mmk_rate', 3665);
+                                    $mainPrice =
+                                        $activeCurrency === 'MMK'
+                                            ? (float) $product->price * $usdToMmkRate
+                                            : (float) $product->price;
+                                @endphp
                                 <h3 class="text-success fw-bold mb-3" style="font-size: 26px;">
-                                    ${{ number_format($product->price, 2) }}
+                                    @if ($activeCurrency === 'MMK')
+                                        {{ number_format($mainPrice, 0) }} MMK
+                                    @else
+                                        ${{ number_format($mainPrice, 2) }}
+                                    @endif
                                 </h3>
 
                                 <hr class="text-muted my-3">
 
                                 <!-- Description -->
-                                <h6 class="fw-bold text-dark mb-2" style="font-size: 14px;">Description:</h6>
+                                <h6 class="fw-bold text-dark mb-2" style="font-size: 14px;">
+                                    {{ __('messages.description_label') }}</h6>
                                 <p class="text-muted mb-4"
                                     style="font-family: 'Albert Sans', sans-serif; line-height: 1.7; font-size: 14px;">
-                                    {{ $product->description ?? 'No detailed description available for this watch.' }}
+                                    {{ $product->description ?? __('messages.no_detailed_description') }}
                                 </p>
                             </div>
 
@@ -105,7 +123,7 @@
                                         <!-- Quantity Selector -->
                                         <div>
                                             <label class="form-label fw-bold text-dark small mb-1"
-                                                style="font-size: 12px;">Quantity:</label>
+                                                style="font-size: 12px;">{{ __('messages.quantity_label') }}</label>
                                             <div class="input-group input-group-sm" style="width: 130px;">
                                                 <button class="btn btn-outline-danger px-3 py-1 fw-bold" type="button"
                                                     onclick="decrementQty()">-</button>
@@ -130,7 +148,7 @@
 
                                             @auth
                                                 <label class="form-label fw-bold text-dark small mb-1 d-block text-end"
-                                                    style="font-size: 12px;">Rating</label>
+                                                    style="font-size: 12px;">{{ __('messages.rating_label') }}</label>
                                                 <button type="button"
                                                     class="btn btn-link p-0 text-decoration-none border-0 bg-transparent d-flex align-items-center gap-2"
                                                     data-bs-toggle="modal" data-bs-target="#ratingModal">
@@ -141,11 +159,11 @@
                                                         @endphp
                                                         @for ($i = 1; $i <= 5; $i++)
                                                             @if ($i <= floor($avg))
-                                                                <i class="fa-solid fa-star"></i> <!-- Solid Star -->
+                                                                <i class="fa-solid fa-star"></i>
                                                             @elseif ($i == ceil($avg) && $avg - floor($avg) >= 0.3)
-                                                                <i class="fa-solid fa-star-half-stroke"></i> <!-- Half Star -->
+                                                                <i class="fa-solid fa-star-half-stroke"></i>
                                                             @else
-                                                                <i class="fa-regular fa-star"></i> <!-- Empty Star -->
+                                                                <i class="fa-regular fa-star"></i>
                                                             @endif
                                                         @endfor
                                                     </div>
@@ -158,7 +176,7 @@
                                                 </button>
                                             @else
                                                 <label class="form-label fw-bold text-dark small mb-1 d-block text-end"
-                                                    style="font-size: 12px;">Rating:</label>
+                                                    style="font-size: 12px;">{{ __('messages.rating_label') }}:</label>
                                                 <div class="d-flex align-items-center justify-content-end gap-2">
 
                                                     <div class="text-warning product-star-container" style="font-size: 15px;">
@@ -188,13 +206,13 @@
                                         <button type="button" id="add-to-cart-btn"
                                             class="btn btn-success btn-md rounded-pill fw-semibold text-white w-100 shadow-sm py-2"
                                             style="font-size: 14px;">
-                                            <i class="fa-solid fa-cart-shopping me-2"></i> Add to Cart
+                                            <i class="fa-solid fa-cart-shopping me-2"></i> {{ __('messages.add_to_cart') }}
                                         </button>
                                     @else
                                         <button
                                             class="btn btn-secondary btn-md rounded-pill fw-semibold text-white w-100 shadow-sm py-2"
                                             style="font-size: 14px;" disabled>
-                                            Out of Stock
+                                            {{ __('messages.out_of_stock') }}
                                         </button>
                                     @endif
                                 </div>
@@ -206,7 +224,7 @@
                     <!-- Comments Section Added Inside Main Card Bottom -->
                     <div class="mt-5 pt-4 border-top">
                         <h5 class="fw-bold text-dark mb-3" style="font-family: 'Crimson Text', serif; font-size: 18px;">
-                            <i class="fa-solid fa-comments me-2 text-warning"></i> Comments
+                            <i class="fa-solid fa-comments me-2 text-warning"></i> {{ __('messages.comments') }}
                             <span class="text-muted fw-normal fs-6">({{ $product->comments->count() }})</span>
                         </h5>
 
@@ -217,7 +235,7 @@
                                 <div class="d-flex gap-2 align-items-center">
                                     <div class="flex-grow-1">
                                         <textarea name="comment" rows="1" class="form-control form-control-sm"
-                                            placeholder="Write your comment here..." style="font-size: 13px;" required></textarea>
+                                            placeholder="{{ __('messages.write_comment_placeholder') }}" style="font-size: 13px;" required></textarea>
                                     </div>
 
                                     <!-- Button -->
@@ -225,7 +243,7 @@
                                         <button type="submit"
                                             class="btn btn-dark btn-sm rounded-pill px-3 fw-semibold text-nowrap"
                                             style="font-size: 12px;">
-                                            <i class="fa-solid fa-paper-plane me-1"></i> Post
+                                            <i class="fa-solid fa-paper-plane me-1"></i> {{ __('messages.post') }}
                                         </button>
                                     </div>
                                 </div>
@@ -233,7 +251,8 @@
                         @else
                             <div class="text-center py-2 bg-light rounded-3 border" style="font-size: 13px;">
                                 <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal"
-                                    class="text-decoration-none fw-semibold text-primary">Login</a> to comment.
+                                    class="text-decoration-none fw-semibold text-primary">{{ __('messages.login') }}</a>
+                                {{ __('messages.to_comment_prompt') }}
                             </div>
                         @endauth
 
@@ -247,7 +266,7 @@
                                             <i class="fa-solid fa-circle-user text-secondary"
                                                 style="font-size: 20px;"></i>
                                             <span class="fw-bold text-dark"
-                                                style="font-size: 13px;">{{ $item->user->name ?? 'Anonymous' }}</span>
+                                                style="font-size: 13px;">{{ $item->user->name ?? __('messages.anonymous') }}</span>
                                         </div>
                                         <span class="text-muted"
                                             style="font-size: 11px;">{{ $item->created_at->diffForHumans() }}</span>
@@ -269,10 +288,10 @@
                                             </div>
                                             <div class="d-flex gap-2">
                                                 <button type="submit" class="btn btn-dark btn-sm px-3"
-                                                    style="font-size: 11px;">Update</button>
+                                                    style="font-size: 11px;">{{ __('messages.update') }}</button>
                                                 <button type="button" class="btn btn-outline-secondary btn-sm px-3"
                                                     style="font-size: 11px;"
-                                                    onclick="toggleEdit({{ $item->id }})">Cancel</button>
+                                                    onclick="toggleEdit({{ $item->id }})">{{ __('messages.cancel') }}</button>
                                             </div>
                                         </form>
                                     </div>
@@ -283,7 +302,8 @@
                                             <div class="text-end ms-4 d-flex justify-content-end align-items-center gap-3">
                                                 <!-- Edit Icon -->
                                                 <i class="fa-solid fa-pen-to-square text-primary"
-                                                    style="font-size: 14px; cursor: pointer;" title="Edit"
+                                                    style="font-size: 14px; cursor: pointer;"
+                                                    title="{{ __('messages.edit') }}"
                                                     onclick="toggleEdit({{ $item->id }})"></i>
 
                                                 <!-- Delete Icon -->
@@ -293,7 +313,7 @@
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="button" class="btn p-0 border-0 bg-transparent text-danger"
-                                                        style="font-size: 14px;" title="Delete"
+                                                        style="font-size: 14px;" title="{{ __('messages.delete') }}"
                                                         onclick="confirmDelete({{ $item->id }})">
                                                         <i class="fa-solid fa-trash-can"></i>
                                                     </button>
@@ -303,7 +323,7 @@
                                     @endauth
                                 </div>
                             @empty
-                                <p class="text-muted small text-center py-3">No comments yet. Be the first to comment!</p>
+                                <p class="text-muted small text-center py-3">{{ __('messages.no_comments_yet') }}</p>
                             @endforelse
                         </div>
                     </div>
@@ -315,7 +335,7 @@
             <div class="col-lg-4 align-self-start">
                 <div class="bg-white p-3 border shadow-sm rounded-4">
                     <h5 class="fw-bold text-dark mb-3" style="font-family: 'Crimson Text', serif; font-size: 18px;">
-                        <i class="fa-solid fa-clock me-1 text-warning"></i> Related Watches
+                        <i class="fa-solid fa-clock me-1 text-warning"></i> {{ __('messages.related_watches') }}
                     </h5>
 
                     <div class="d-flex flex-column gap-3">
@@ -342,12 +362,22 @@
                                             {{ $related->name }}
                                         </h6>
                                         <div class="d-flex justify-content-between align-items-center mt-2">
+                                            @php
+                                                $relatedPrice =
+                                                    $activeCurrency === 'MMK'
+                                                        ? (float) $related->price * $usdToMmkRate
+                                                        : (float) $related->price;
+                                            @endphp
                                             <span class="text-success fw-bold" style="font-size: 14px;">
-                                                ${{ number_format($related->price, 2) }}
+                                                @if ($activeCurrency === 'MMK')
+                                                    {{ number_format($relatedPrice, 0) }} MMK
+                                                @else
+                                                    ${{ number_format($relatedPrice, 2) }}
+                                                @endif
                                             </span>
                                             <a href="{{ route('shop.show', $related) }}"
                                                 class="btn btn-outline-dark btn-sm px-3 py-1" style="font-size: 12px;">
-                                                View
+                                                {{ __('messages.view') }}
                                             </a>
                                         </div>
                                     </div>
@@ -355,7 +385,7 @@
                             </div>
                         @empty
                             <div class="text-center text-muted py-4 small">
-                                No related watches found in this category.
+                                {{ __('messages.no_related_watches') }}
                             </div>
                         @endforelse
                     </div>
@@ -372,27 +402,30 @@
             <div class="modal-dialog modal-dialog-centered" style="font-family: 'Domine', serif;">
                 <div class="modal-content rounded-4 border-0 shadow">
                     <div class="modal-header border-bottom-0 pb-0">
-                        <h5 class="modal-title fw-bold text-dark" id="ratingModalLabel">Rate {{ $product->name }}</h5>
+                        <h5 class="modal-title fw-bold text-dark" id="ratingModalLabel">
+                            {{ __('messages.rate_product_title') }} {{ $product->name }}</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body text-center py-4">
-                        <p class="text-muted small mb-3">Please click a star to submit your rating:</p>
+                        <p class="text-muted small mb-3">{{ __('messages.click_star_prompt') }}</p>
 
                         <form action="{{ route('products.rate', $product->id) }}" method="POST" id="rating-form">
                             @csrf
                             <div class="star-rating-modal justify-content-center mb-3">
                                 @for ($i = 5; $i >= 1; $i--)
                                     <input type="radio" id="star{{ $i }}" name="rating"
-                                        value="{{ $i }}" {{ $userRatingVal == $i ? 'checked' : '' }} />
-                                    <label for="star{{ $i }}" title="{{ $i }} stars">
+                                        value="{{ $i }}"
+                                        {{ isset($userRatingVal) && $userRatingVal == $i ? 'checked' : '' }} />
+                                    <label for="star{{ $i }}"
+                                        title="{{ $i }} {{ __('messages.stars') }}">
                                         <i class="fa-solid fa-star fs-2 mx-1"></i>
                                     </label>
                                 @endfor
                             </div>
                         </form>
 
-                        <div class="text-muted small mt-2" style="font-size: 11px;">Rating will be saved instantly upon
-                            selection.</div>
+                        <div class="text-muted small mt-2" style="font-size: 11px;">
+                            {{ __('messages.rating_saved_instantly') }}</div>
                     </div>
                 </div>
             </div>
@@ -450,7 +483,8 @@
                     toast: true,
                     position: 'top-end',
                     icon: 'warning',
-                    title: 'Cannot exceed available stock (' + maxStock + ' units left)!',
+                    title: "{{ __('messages.cannot_exceed_stock_msg') }} (" + maxStock +
+                        " {{ __('messages.units_left') }})!",
                     showConfirmButton: false,
                     timer: 2000
                 });
@@ -475,7 +509,8 @@
                     const quantity = document.getElementById('product-quantity').value;
 
                     addToCartBtn.disabled = true;
-                    addToCartBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin me-2"></i> Adding...`;
+                    addToCartBtn.innerHTML =
+                        `<i class="fa-solid fa-spinner fa-spin me-2"></i> {{ __('messages.adding_cart') }}`;
 
                     fetch("{{ route('cart.store') }}", {
                             method: "POST",
@@ -504,7 +539,7 @@
                         }) => {
                             addToCartBtn.disabled = false;
                             addToCartBtn.innerHTML =
-                                `<i class="fa-solid fa-cart-shopping me-2"></i> Add to Cart`;
+                                `<i class="fa-solid fa-cart-shopping me-2"></i> {{ __('messages.add_to_cart') }}`;
 
                             if (ok && body.success) {
                                 Swal.fire({
@@ -525,7 +560,8 @@
                                     toast: true,
                                     position: 'top-end',
                                     icon: 'error',
-                                    title: body.message || 'Something went wrong!',
+                                    title: body.message ||
+                                        "{{ __('messages.something_went_wrong') }}",
                                     showConfirmButton: false,
                                     timer: 2500
                                 });
@@ -535,13 +571,13 @@
                             console.error('Error:', error);
                             addToCartBtn.disabled = false;
                             addToCartBtn.innerHTML =
-                                `<i class="fa-solid fa-cart-shopping me-2"></i> Add to Cart`;
+                                `<i class="fa-solid fa-cart-shopping me-2"></i> {{ __('messages.add_to_cart') }}`;
 
                             Swal.fire({
                                 toast: true,
                                 position: 'top-end',
                                 icon: 'error',
-                                title: 'Network or server error occurred.',
+                                title: "{{ __('messages.network_server_error') }}",
                                 showConfirmButton: false,
                                 timer: 2000
                             });
@@ -602,7 +638,7 @@
                     },
                     error: function(xhr) {
                         $('.star-rating-modal input').prop('disabled', false);
-                        let errorMsg = 'Something went wrong!';
+                        let errorMsg = "{{ __('messages.something_went_wrong') }}";
                         if (xhr.responseJSON && xhr.responseJSON.message) {
                             errorMsg = xhr.responseJSON.message;
                         }
@@ -635,13 +671,13 @@
 
         function confirmDelete(id) {
             Swal.fire({
-                title: 'Are you sure?',
-                text: "You won't be able to revert this!",
+                title: "{{ __('messages.confirm_delete_title') }}",
+                text: "{{ __('messages.confirm_delete_text') }}",
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#d33',
                 cancelButtonColor: '#6c757d',
-                confirmButtonText: 'Yes, delete it!'
+                confirmButtonText: "{{ __('messages.yes_delete_it') }}"
             }).then((result) => {
                 if (result.isConfirmed) {
                     const form = document.getElementById('delete-form-' + id);

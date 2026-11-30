@@ -28,7 +28,7 @@ class GoogleController extends Controller
                 ]);
 
                 if (!$user->hasAnyRole(['customer', 'admin'])) {
-                    $user->assignRole('customer'); // သင့်ပရောဂျက်သုံးသော Role နာမည်ဖြင့် ထည့်ပါ
+                    $user->assignRole('customer');
                 }
             } else {
                 $user = User::create([

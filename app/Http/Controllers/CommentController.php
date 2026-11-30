@@ -40,7 +40,9 @@ class CommentController extends Controller
             'လိမ်တယ်',
             'အတု',
             'မလှဘူး',
-            'မကြိုက်ဘူး'
+            'မကြိုက်ဘူး',
+            'သဘောမကျဘူး',
+            'မ'
         ];
 
         foreach ($negativeKeywords as $word) {

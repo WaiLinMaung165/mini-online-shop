@@ -16,7 +16,7 @@
                     <a href="#shop-products"
                         class="btn btn-dark px-5 py-3 text-uppercase tracking-wider fw-semibold shadow-sm custom-watch-btn"
                         style="font-family: 'Crimson Text', serif; letter-spacing: 2px; transition: all 0.3s ease;">
-                        View Watches
+                        {{ __('messages.view_watches') }}
                     </a>
                 </div>
             </div>

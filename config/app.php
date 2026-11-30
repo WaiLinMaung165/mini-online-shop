@@ -97,7 +97,7 @@ return [
 
     'cipher' => 'AES-256-CBC',
 
-    'key' => env('APP_KEY','base64:p4R6MSO6qQuTylziv9D7JPuNxdCyT1lQpX2XNhGFHCg='),
+    'key' => env('APP_KEY', 'base64:p4R6MSO6qQuTylziv9D7JPuNxdCyT1lQpX2XNhGFHCg='),
 
     'previous_keys' => [
         ...array_filter(
@@ -123,4 +123,9 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+
+    'currency' => [
+        'default' => 'USD',
+        'rate'    => env('USD_TO_MMK_RATE', 3660),
+    ],
 ];

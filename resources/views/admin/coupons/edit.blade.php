@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('title', 'Edit Coupon - Admin')
+@section('title', __('messages.edit_coupon_title'))
 
 @section('content')
     <div class="container-fluid py-4">
@@ -8,10 +8,10 @@
                 <!-- Header -->
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <h2 class="fw-bold text-dark mb-0">
-                        <i class="fa-solid fa-pen-to-square me-2 text-primary"></i> Edit Coupon
+                        <i class="fa-solid fa-pen-to-square me-2 text-primary"></i> {{ __('messages.edit_coupon') }}
                     </h2>
                     <a href="{{ route('admin.coupons.index') }}" class="btn btn-outline-secondary rounded-pill px-3">
-                        <i class="fa-solid fa-arrow-left me-1"></i> Back
+                        <i class="fa-solid fa-arrow-left me-1"></i> {{ __('messages.back') }}
                     </a>
                 </div>
 
@@ -23,7 +23,7 @@
 
                         <!-- Coupon Code -->
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Coupon Code</label>
+                            <label class="form-label fw-semibold">{{ __('messages.coupon_code') }}</label>
                             <input type="text" name="code" value="{{ old('code', $coupon->code) }}" class="form-control @error('code') is-invalid @enderror" required>
                             @error('code')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -32,16 +32,16 @@
 
                         <!-- Discount Type -->
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Discount Type</label>
+                            <label class="form-label fw-semibold">{{ __('messages.discount_type') }}</label>
                             <select name="type" class="form-select">
-                                <option value="percent" {{ old('type', $coupon->type) == 'percent' ? 'selected' : '' }}>Percentage (%)</option>
-                                <option value="fixed" {{ old('type', $coupon->type) == 'fixed' ? 'selected' : '' }}>Fixed Amount ($)</option>
+                                <option value="percent" {{ old('type', $coupon->type) == 'percent' ? 'selected' : '' }}>{{ __('messages.percentage') }}</option>
+                                <option value="fixed" {{ old('type', $coupon->type) == 'fixed' ? 'selected' : '' }}>{{ __('messages.fixed_amount') }}</option>
                             </select>
                         </div>
 
                         <!-- Value -->
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Value</label>
+                            <label class="form-label fw-semibold">{{ __('messages.value') }}</label>
                             <input type="number" step="0.01" name="value" value="{{ old('value', $coupon->value) }}" class="form-control @error('value') is-invalid @enderror" required>
                             @error('value')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -50,21 +50,21 @@
 
                         <!-- Minimum Spend -->
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Minimum Spend (Optional)</label>
+                            <label class="form-label fw-semibold">{{ __('messages.min_spend_optional') }}</label>
                             <input type="number" step="0.01" name="min_spend" value="{{ old('min_spend', $coupon->min_spend) }}" class="form-control">
                         </div>
 
                         <!-- Expiry Date -->
                         <div class="mb-4">
-                            <label class="form-label fw-semibold">Expiry Date (Optional)</label>
+                            <label class="form-label fw-semibold">{{ __('messages.expiry_date_optional') }}</label>
                             <input type="datetime-local" name="expires_at" value="{{ old('expires_at', $coupon->expires_at ? date('Y-m-d\TH:i', strtotime($coupon->expires_at)) : '') }}" class="form-control">
                         </div>
 
                         <!-- Buttons -->
                         <div class="d-flex justify-content-end gap-2">
-                            <a href="{{ route('admin.coupons.index') }}" class="btn btn-light px-4 rounded-pill">Cancel</a>
+                            <a href="{{ route('admin.coupons.index') }}" class="btn btn-light px-4 rounded-pill">{{ __('messages.cancel') }}</a>
                             <button type="submit" class="btn btn-primary px-4 rounded-pill shadow-sm">
-                                <i class="fa-solid fa-sync me-1"></i> Update Coupon
+                                <i class="fa-solid fa-sync me-1"></i> {{ __('messages.update_coupon') }}
                             </button>
                         </div>
                     </form>

@@ -1,17 +1,36 @@
 @extends('layouts.shop')
 
-@section('title', 'Shopping Cart - Ruiz Watches')
+@section('title', __('messages.shopping_cart_title'))
 
 @section('content')
+    @php
+        $activeCurrency = strtoupper((string) session('currency', 'USD')) === 'MMK' ? 'MMK' : 'USD';
+        $usdToMmkRate = (float) (function_exists('get_usd_to_mmk_rate')
+            ? get_usd_to_mmk_rate()
+            : config('shop.usd_to_mmk_rate', 3665));
+
+        $formatMoney = function ($usdAmount, $signed = false) use ($activeCurrency, $usdToMmkRate) {
+            $amount = (float) $usdAmount;
+            $prefix = $signed && $amount > 0 ? '-' : '';
+
+            if ($activeCurrency === 'MMK') {
+                $mmkValue = $amount * $usdToMmkRate;
+                return $prefix . number_format($mmkValue, 0) . ' MMK';
+            }
+
+            return $prefix . '$' . number_format($amount, 2);
+        };
+    @endphp
+
     <div class="container py-5" style="font-family: 'Domine', serif; margin-top: 60px;">
 
         <!-- Page Title -->
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h2 class="fw-bold text-dark mb-0" style="font-family: 'Crimson Text', serif;">
-                <i class="fa-solid fa-cart-shopping me-2 text-warning"></i> Your Shopping Cart
+                <i class="fa-solid fa-cart-shopping me-2 text-warning"></i> {{ __('messages.your_shopping_cart') }}
             </h2>
             <a href="{{ route('shop.index') }}#back-to-collection" class="text-decoration-none text-dark fw-semibold small">
-                <i class="fa-solid fa-arrow-left me-1"></i> Continue Shopping
+                <i class="fa-solid fa-arrow-left me-1"></i> {{ __('messages.continue_shopping') }}
             </a>
         </div>
 
@@ -24,11 +43,11 @@
                             <table class="table align-middle mb-0">
                                 <thead class="table-light text-uppercase fs-7">
                                     <tr>
-                                        <th class="py-3">Product</th>
-                                        <th class="py-3">Price</th>
-                                        <th class="py-3" style="width: 150px;">Quantity</th>
-                                        <th class="py-3">Subtotal</th>
-                                        <th class="py-3 text-center">Action</th>
+                                        <th class="py-3">{{ __('messages.product') }}</th>
+                                        <th class="py-3">{{ __('messages.price') }}</th>
+                                        <th class="py-3" style="width: 150px;">{{ __('messages.quantity') }}</th>
+                                        <th class="py-3">{{ __('messages.subtotal') }}</th>
+                                        <th class="py-3 text-center">{{ __('messages.actions') }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -56,7 +75,7 @@
                                                 </div>
                                             </td>
                                             <td class="fw-semibold text-secondary" style="font-size: 14px;">
-                                                ${{ number_format($item['price'], 2) }}
+                                                {{ $formatMoney($item['price']) }}
                                             </td>
                                             <td>
                                                 <form action="{{ route('cart.update', $id) }}" method="POST"
@@ -69,7 +88,7 @@
                                                 </form>
                                             </td>
                                             <td class="fw-bold text-success item-subtotal" style="font-size: 14px;">
-                                                ${{ number_format($itemSubtotal, 2) }}
+                                                {{ $formatMoney($itemSubtotal) }}
                                             </td>
                                             <td class="text-center">
                                                 <form action="{{ route('cart.destroy', $id) }}" method="POST"
@@ -77,7 +96,7 @@
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="btn btn-sm btn-outline-danger px-2 py-1"
-                                                        title="Remove">
+                                                        title="{{ __('messages.remove') }}">
                                                         <i class="fa-solid fa-trash"></i>
                                                     </button>
                                                 </form>
@@ -94,27 +113,27 @@
                 <div class="col-lg-4">
                     <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
                         <h4 class="fw-bold text-dark mb-3" style="font-family: 'Crimson Text', serif; font-size: 20px;">
-                            Order Summary
+                            {{ __('messages.order_summary') }}
                         </h4>
 
                         <!-- Total Items -->
                         <div class="d-flex justify-content-between mb-2 text-muted small">
-                            <span>Total Items</span>
+                            <span>{{ __('messages.total_items') }}</span>
                             <span class="fw-bold text-dark" id="total-items-count">{{ collect($cart)->sum('quantity') }}
-                                units</span>
+                                {{ __('messages.units') }}</span>
                         </div>
 
                         <!-- Subtotal -->
                         <div class="d-flex justify-content-between mb-2 small text-muted">
-                            <span>Subtotal</span>
-                            <span class="fw-bold text-dark" id="cart-subtotal-amount">${{ number_format($cartSubtotal, 2) }}</span>
+                            <span>{{ __('messages.subtotal') }}</span>
+                            <span class="fw-bold text-dark" id="cart-subtotal-amount">{{ $formatMoney($cartSubtotal) }}</span>
                         </div>
 
-                        <!-- Discount (Coupon ရှိမှ ပြမည်) -->
+                        <!-- Discount (Coupon) -->
                         @if (session('coupon'))
                             <div class="d-flex justify-content-between mb-2 small text-success" id="discount-row">
-                                <span>Discount ({{ session('coupon')['code'] }})</span>
-                                <span class="fw-bold" id="discount-amount">-${{ number_format($discountAmount, 2) }}</span>
+                                <span>{{ __('messages.discount') }} ({{ session('coupon')['code'] }})</span>
+                                <span class="fw-bold" id="discount-amount">{{ $formatMoney($discountAmount, true) }}</span>
                             </div>
                         @endif
 
@@ -122,9 +141,9 @@
 
                         <!-- Grand Total -->
                         <div class="d-flex justify-content-between mb-3 align-items-center">
-                            <span class="fw-bold text-dark fs-6">Grand Total</span>
+                            <span class="fw-bold text-dark fs-6">{{ __('messages.grand_total') }}</span>
                             <span class="fw-bold text-success fs-5"
-                                id="grand-total-amount">${{ number_format($grandTotal, 2) }}</span>
+                                id="grand-total-amount">{{ $formatMoney($grandTotal) }}</span>
                         </div>
 
                         <!-- Coupon Section Start -->
@@ -133,15 +152,13 @@
                                 <div class="d-flex align-items-center">
                                     <i class="fa-solid fa-ticket text-warning me-2 fs-5"></i>
                                     <span class="fw-bold text-dark"
-                                        style="font-family: 'Crimson Text', serif; font-size: 15px;">Available Store
-                                        Coupons</span>
+                                        style="font-family: 'Crimson Text', serif; font-size: 15px;">{{ __('messages.available_store_coupons') }}</span>
                                 </div>
                             </div>
 
                             <p class="text-muted mb-2" style="font-size: 11px;">
                                 <i class="fa-solid fa-circle-info text-primary me-1"></i>
-                                <span class="text-secondary" style="font-size: 10px;">(Only one best eligible coupon can
-                                    be applied per order.)</span>
+                                <span class="text-secondary" style="font-size: 10px;">{{ __('messages.one_best_coupon_note') }}</span>
                             </p>
 
                             <div class="d-flex flex-column gap-2">
@@ -152,25 +169,25 @@
                                             <span class="fw-bold text-dark"
                                                 style="font-size: 13px;">{{ $c->code }}</span>
                                             <span class="text-muted d-block" style="font-size: 11px;">
-                                                {{ strtolower(trim($c->type)) == 'percent' ? $c->value . '% OFF' : '$' . number_format($c->value, 2) . ' OFF' }}
+                                                {{ strtolower(trim($c->type)) == 'percent' ? $c->value . '% ' . __('messages.off') : $formatMoney($c->value) . ' ' . __('messages.off') }}
                                                 @if ($c->min_spend)
-                                                    • Min: ${{ number_format($c->min_spend, 2) }}
+                                                    - {{ __('messages.min') }}: {{ $formatMoney($c->min_spend) }}
                                                 @endif
                                             </span>
                                         </div>
 
                                         @if ($c->min_spend && $cartSubtotal < $c->min_spend)
                                             <span class="badge bg-warning text-dark fw-semibold" style="font-size: 10px;">
-                                                Need ${{ number_format($c->min_spend - $cartSubtotal, 2) }} more
+                                                {{ __('messages.need_more_prefix') }} {{ $formatMoney($c->min_spend - $cartSubtotal) }} {{ __('messages.need_more_suffix') }}
                                             </span>
                                         @else
                                             <span class="badge bg-success text-white fw-semibold" style="font-size: 10px;">
-                                                <i class="fa-solid fa-check me-1"></i> Eligible
+                                                <i class="fa-solid fa-check me-1"></i> {{ __('messages.eligible') }}
                                             </span>
                                         @endif
                                     </div>
                                 @empty
-                                    <span class="text-muted small text-center py-1">No active coupons available.</span>
+                                    <span class="text-muted small text-center py-1">{{ __('messages.no_active_coupons') }}</span>
                                 @endforelse
                             </div>
                         </div>
@@ -181,13 +198,13 @@
                                 <div
                                     class="alert alert-success d-flex justify-content-between align-items-center py-2 px-3 mb-0 small rounded-3">
                                     <div>
-                                        <i class="fa-solid fa-tag me-1"></i> Applied:
+                                        <i class="fa-solid fa-tag me-1"></i> {{ __('messages.applied') }}:
                                         <strong>{{ session('coupon')['code'] }}</strong>
                                     </div>
                                     <form action="{{ route('cart.coupon.remove') }}" method="POST" class="mb-0">
                                         @csrf
                                         <button type="submit" class="btn btn-sm btn-outline-danger border-0 p-1"
-                                            title="Remove">
+                                            title="{{ __('messages.remove') }}">
                                             <i class="fa-solid fa-xmark"></i>
                                         </button>
                                     </form>
@@ -209,8 +226,7 @@
                                             <i class="fa-solid fa-lightbulb text-warning mt-1"></i>
                                             <div>
                                                 <span class="d-block text-secondary mt-1" style="font-size: 10px;">
-                                                    (Tip: Please add more items/watches to your cart to unlock discount
-                                                    coupons.)
+                                                    {{ __('messages.coupon_unlock_tip') }}
                                                 </span>
                                             </div>
                                         </div>
@@ -221,19 +237,19 @@
                                     @csrf
                                     <div class="input-group input-group-sm">
                                         <select name="code" class="form-select rounded-start-pill py-2" required>
-                                            <option value="" selected disabled>-- Choose your eligible coupon --</option>
+                                            <option value="" selected disabled>{{ __('messages.choose_eligible_coupon') }}</option>
                                             @forelse($eligibleCoupons as $coupon)
                                                 <option value="{{ $coupon->code }}">
                                                     {{ $coupon->code }}
-                                                    ({{ strtolower(trim($coupon->type)) == 'percent' ? $coupon->value . '%' : '$' . number_format($coupon->value, 2) }}
-                                                    OFF)
+                                                    ({{ strtolower(trim($coupon->type)) == 'percent' ? $coupon->value . '%' : $formatMoney($coupon->value) }}
+                                                    {{ __('messages.off') }})
                                                 </option>
                                             @empty
-                                                <option value="" disabled>No eligible coupons yet</option>
+                                                <option value="" disabled>{{ __('messages.no_eligible_coupons_yet') }}</option>
                                             @endforelse
                                         </select>
                                         <button class="btn btn-dark px-3 rounded-end-pill fw-semibold"
-                                            type="submit">Apply</button>
+                                            type="submit">{{ __('messages.apply') }}</button>
                                     </div>
                                 </form>
                             @endif
@@ -243,14 +259,14 @@
                         @auth
                             <a href="{{ route('checkout.index') }}"
                                 class="btn btn-success btn-md rounded-pill fw-semibold text-white w-100 py-2 shadow-sm border-0">
-                                Proceed to Checkout <i class="fa-solid fa-arrow-right ms-2"></i>
+                                {{ __('messages.proceed_to_checkout') }} <i class="fa-solid fa-arrow-right ms-2"></i>
                             </a>
                         @endauth
 
                         @guest
                             <button type="button" data-bs-toggle="modal" data-bs-target="#loginModal"
                                 class="btn btn-success btn-md rounded-pill fw-semibold text-white w-100 py-2 shadow-sm border-0">
-                                Proceed to Checkout <i class="fa-solid fa-arrow-right ms-2"></i>
+                                {{ __('messages.proceed_to_checkout') }} <i class="fa-solid fa-arrow-right ms-2"></i>
                             </button>
                         @endguest
                     </div>
@@ -260,10 +276,10 @@
             <!-- Empty Cart State -->
             <div class="text-center py-5 bg-white rounded-4 shadow-sm border-0 p-5">
                 <i class="fa-solid fa-cart-shopping fs-1 text-secondary opacity-50 mb-3 d-block"></i>
-                <h4 class="fw-bold text-dark mb-2">Your cart is currently empty</h4>
-                <p class="text-muted mb-4 small">Looks like you haven't added any watches to your cart yet.</p>
+                <h4 class="fw-bold text-dark mb-2">{{ __('messages.cart_empty_title') }}</h4>
+                <p class="text-muted mb-4 small">{{ __('messages.cart_empty_subtitle') }}</p>
                 <a href="{{ route('shop.index') }}" class="btn btn-dark rounded-pill px-4 py-2 fw-semibold">
-                    Start Shopping
+                    {{ __('messages.start_shopping') }}
                 </a>
             </div>
         @endif
@@ -273,6 +289,24 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         document.addEventListener("DOMContentLoaded", function() {
+            const activeCurrency = "{{ $activeCurrency }}";
+            const usdToMmkRate = {{ $usdToMmkRate }};
+
+            function formatCartMoney(usdAmount, signed = false) {
+                const amount = Number(usdAmount || 0);
+                const prefix = signed && amount > 0 ? '-' : '';
+
+                if (activeCurrency === 'MMK') {
+                    const mmkVal = Math.round(amount * usdToMmkRate);
+                    return prefix + mmkVal.toLocaleString('en-US') + ' MMK';
+                }
+
+                return prefix + '$' + amount.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            }
+
             const qtyInputs = document.querySelectorAll('.cart-qty-input');
 
             qtyInputs.forEach(input => {
@@ -299,7 +333,7 @@
                             if (data.success) {
                                 Swal.fire({
                                     icon: 'success',
-                                    title: 'Cart Updated',
+                                    title: "{{ __('messages.cart_updated') }}",
                                     text: data.message,
                                     showConfirmButton: false,
                                     timer: 1000,
@@ -309,23 +343,29 @@
 
                                 let row = inputElement.closest('tr');
                                 let subtotalCell = row.querySelector('.item-subtotal');
-                                subtotalCell.innerText = '$' + data.itemSubtotal.toFixed(2);
+                                subtotalCell.innerText = formatCartMoney(data.itemSubtotal);
 
-                                document.getElementById('cart-subtotal-amount').innerText = '$' + data.cartSubtotal.toFixed(2);
-                                document.getElementById('grand-total-amount').innerText = '$' + data.grandTotal.toFixed(2);
-                                document.getElementById('total-items-count').innerText = data.totalItems + ' units';
+                                document.getElementById('cart-subtotal-amount').innerText = formatCartMoney(data.cartSubtotal);
+                                document.getElementById('grand-total-amount').innerText = formatCartMoney(data.grandTotal);
+                                document.getElementById('total-items-count').innerText = data.totalItems + " {{ __('messages.units') }}";
+
+                                const headerCartCount = document.getElementById('cart-count');
+                                const updatedCount = data.totalItems ?? data.cartCount;
+                                if (headerCartCount && updatedCount !== undefined) {
+                                    headerCartCount.innerText = updatedCount;
+                                }
 
                                 let discountEl = document.getElementById('discount-amount');
-                                if (discountEl) {
-                                    discountEl.innerText = '-$' + data.discountAmount.toFixed(2);
+                                if (discountEl && data.discountAmount !== undefined) {
+                                    discountEl.innerText = formatCartMoney(data.discountAmount, true);
                                 }
                             } else {
                                 Swal.fire({
                                     icon: 'error',
-                                    title: 'Stock Limit Exceeded',
+                                    title: "{{ __('messages.stock_limit_exceeded') }}",
                                     text: data.message,
                                     showConfirmButton: true,
-                                    confirmButtonText: 'OK',
+                                    confirmButtonText: "{{ __('messages.ok') }}",
                                     confirmButtonColor: '#343a40',
                                     allowOutsideClick: false
                                 }).then((result) => {

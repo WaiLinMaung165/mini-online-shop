@@ -16,10 +16,19 @@ class DashboardController extends Controller
      */
     public function index(Request $request)
     {
+        $validStatuses = ['Approved', 'Shipped', 'Completed'];
+        $isMmk = strtoupper((string) session('currency', 'USD')) === 'MMK';
+
+        $sumColumn = $isMmk
+            ? 'COALESCE(total_amount_mmk, total_amount * exchange_rate)'
+            : 'total_amount';
+
         $totalProducts = Product::count();
         $totalOrders = Order::count();
         $totalUsers = User::count();
-        $totalSales = Order::whereIn('status', ['Approved', 'Shipped', 'Completed'])->sum('total_amount');
+        $totalSales = (float) Order::whereIn('status', $validStatuses)
+            ->selectRaw("SUM({$sumColumn}) as total")
+            ->value('total');
 
         $filter = $request->get('filter', 'monthly');
         $chartLabels = [];
@@ -29,35 +38,46 @@ class DashboardController extends Controller
             for ($i = 6; $i >= 0; $i--) {
                 $date = Carbon::now()->subDays($i);
                 $chartLabels[] = $date->format('D (d M)');
-                $chartData[] = Order::whereDate('created_at', $date->toDateString())
-                    ->where('status', '!=', 'Cancelled')
-                    ->sum('total_amount');
+                $chartData[] = (float) Order::whereDate('created_at', $date->toDateString())
+                    ->whereIn('status', $validStatuses)
+                    ->selectRaw("SUM({$sumColumn}) as total")
+                    ->value('total');
             }
         } elseif ($filter == 'weekly') {
             for ($i = 3; $i >= 0; $i--) {
                 $startOfWeek = Carbon::now()->subWeeks($i)->startOfWeek();
                 $endOfWeek = Carbon::now()->subWeeks($i)->endOfWeek();
                 $chartLabels[] = 'Week ' . (4 - $i);
-                $chartData[] = Order::whereBetween('created_at', [$startOfWeek, $endOfWeek])
-                    ->where('status', '!=', 'Cancelled')
-                    ->sum('total_amount');
+                $chartData[] = (float) Order::whereBetween('created_at', [$startOfWeek, $endOfWeek])
+                    ->whereIn('status', $validStatuses)
+                    ->selectRaw("SUM({$sumColumn}) as total")
+                    ->value('total');
             }
         } elseif ($filter == 'yearly') {
             for ($i = 4; $i >= 0; $i--) {
                 $year = Carbon::now()->subYears($i)->year;
                 $chartLabels[] = (string) $year;
-                $chartData[] = Order::whereYear('created_at', $year)
-                    ->where('status', '!=', 'Cancelled')
-                    ->sum('total_amount');
+                $chartData[] = (float) Order::whereYear('created_at', $year)
+                    ->whereIn('status', $validStatuses)
+                    ->selectRaw("SUM({$sumColumn}) as total")
+                    ->value('total');
             }
         } else {
             $chartLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
             for ($m = 1; $m <= 12; $m++) {
-                $chartData[] = Order::whereYear('created_at', Carbon::now()->year)
+                $chartData[] = (float) Order::whereYear('created_at', Carbon::now()->year)
                     ->whereMonth('created_at', $m)
-                    ->where('status', '!=', 'Cancelled')
-                    ->sum('total_amount');
+                    ->whereIn('status', $validStatuses)
+                    ->selectRaw("SUM({$sumColumn}) as total")
+                    ->value('total');
             }
+        }
+
+        if ($request->ajax()) {
+            return response()->json([
+                'labels' => $chartLabels,
+                'data' => $chartData,
+            ]);
         }
 
         return view('admin.dashboard', compact(
@@ -70,7 +90,6 @@ class DashboardController extends Controller
             'filter'
         ));
     }
-
     /**
      * Show the form for creating a new resource.
      */

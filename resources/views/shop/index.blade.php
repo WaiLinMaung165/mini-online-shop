@@ -1,6 +1,6 @@
 @extends('layouts.shop')
 
-@section('title', 'Ruiz - Watch Collection')
+@section('title', __('messages.shop_collection_title'))
 
 @section('content')
     <!-- container -->
@@ -11,7 +11,7 @@
             <a href="{{ route('shop.index') }}"
                 class="btn btn-sm category-filter-btn {{ !request('category') ? 'btn-warning text-dark fw-bold' : 'btn-outline-dark' }} px-3 rounded-pill"
                 data-category="">
-                All Brands
+                {{ __('messages.all_brands') }}
             </a>
 
             @foreach ($categories as $category)
@@ -28,29 +28,29 @@
             <a href="{{ route('shop.index') }}"
                 class="btn btn-sm gender-filter-btn {{ !request('gender') ? 'btn-warning text-dark fw-bold' : 'btn-outline-dark' }} px-3 rounded-pill"
                 style="font-size: 12px;" data-gender="">
-                All Genders
+                {{ __('messages.all_genders') }}
             </a>
             <a href="{{ route('shop.index', ['gender' => 'men']) }}"
                 class="btn btn-sm gender-filter-btn {{ request('gender') == 'men' ? 'btn-warning text-dark fw-bold' : 'btn-outline-dark' }} px-3 rounded-pill"
                 style="font-size: 12px;" data-gender="men">
-                Men
+                {{ __('messages.men') }}
             </a>
             <a href="{{ route('shop.index', ['gender' => 'women']) }}"
                 class="btn btn-sm gender-filter-btn {{ request('gender') == 'women' ? 'btn-warning text-dark fw-bold' : 'btn-outline-dark' }} px-3 rounded-pill"
                 style="font-size: 12px;" data-gender="women">
-                Women
+                {{ __('messages.women') }}
             </a>
             <a href="{{ route('shop.index', ['gender' => 'unisex']) }}"
                 class="btn btn-sm gender-filter-btn {{ request('gender') == 'unisex' ? 'btn-warning text-dark fw-bold' : 'btn-outline-dark' }} px-3 rounded-pill"
                 style="font-size: 12px;" data-gender="unisex">
-                Unisex
+                {{ __('messages.unisex') }}
             </a>
         </div>
 
         <!-- Section Title -->
         <div class="d-flex justify-content-between align-items-center mb-3" id="shop-products">
             <h5 class="fw-bold text-dark mb-0" style="font-family: 'Crimson Text', serif;">
-                <i class="fa-solid fa-clock me-2 text-warning"></i> Watches Collection
+                <i class="fa-solid fa-clock me-2 text-warning"></i> {{ __('messages.watches_collection') }}
             </h5>
         </div>
 
@@ -67,7 +67,7 @@
                         <div class="position-absolute top-0 start-0 m-2 z-index-1">
                             <span class="badge bg-success text-white px-2 py-1"
                                 style="font-size: 10px; border-radius: 4px;">
-                                {{ $product->category->name ?? 'Watch' }}
+                                {{ $product->category->name ?? __('messages.watch_default') }}
                             </span>
                         </div>
 
@@ -75,11 +75,14 @@
                         <div class="position-absolute top-0 end-0 m-2 z-index-1 d-flex align-items-center gap-1">
                             <!-- Stock Badge -->
                             @if ($stock == 0)
-                                <span class="badge bg-danger p-1" style="font-size: 9px;">Out</span>
+                                <span class="badge bg-danger p-1"
+                                    style="font-size: 9px;">{{ __('messages.stock_out') }}</span>
                             @elseif ($stock < 3)
-                                <span class="badge bg-warning text-dark p-1" style="font-size: 9px;">Low</span>
+                                <span class="badge bg-warning text-dark p-1"
+                                    style="font-size: 9px;">{{ __('messages.stock_low') }}</span>
                             @else
-                                <span class="badge bg-secondary text-white p-1" style="font-size: 9px;">In Stock</span>
+                                <span class="badge bg-secondary text-white p-1"
+                                    style="font-size: 9px;">{{ __('messages.in_stock') }}</span>
                             @endif
 
                             <!-- Wishlist Heart Button -->
@@ -99,7 +102,7 @@
                             <button type="button"
                                 class="btn btn-light btn-sm rounded-circle p-1 d-flex align-items-center justify-content-center wishlist-btn shadow-sm"
                                 style="width: 26px; height: 26px; background: rgba(255, 255, 255, 0.9); border: 1px solid #ddd;"
-                                data-product-id="{{ $product->id }}" title="Wishlist">
+                                data-product-id="{{ $product->id }}" title="{{ __('messages.wishlist') }}">
                                 <i class="{{ $isWishlisted ? 'fa-solid fa-heart text-danger' : 'fa-regular fa-heart text-dark' }}"
                                     style="font-size: 12px;"></i>
                             </button>
@@ -132,7 +135,7 @@
                                 {{ Str::limit($product->description, 50, '...') }}
                                 <a href="{{ route('shop.show', $product) }}"
                                     class="text-primary text-decoration-none fw-semibold" style="font-size: 11px;">
-                                    More
+                                    {{ __('messages.more') }}
                                 </a>
                             </p>
 
@@ -151,14 +154,27 @@
                                         @endif
                                     @endfor
                                 </div>
-                                {{-- <span class="fw-bold text-dark">{{ number_format($cardAvgRating, 1) }}</span> --}}
-                                {{-- <span class="text-muted">({{ $cardRatingCount }})</span> --}}
                             </div>
 
                             <!-- Price & Quantity Section -->
+                            @php
+                                $activeCurrency =
+                                    strtoupper((string) session('currency', 'USD')) === 'MMK' ? 'MMK' : 'USD';
+                                $usdToMmkRate = (float) (function_exists('get_usd_to_mmk_rate')
+                                    ? get_usd_to_mmk_rate()
+                                    : config('shop.usd_to_mmk_rate', 3665));
+                                $convertedPrice =
+                                    $activeCurrency === 'MMK'
+                                        ? (float) $product->price * $usdToMmkRate
+                                        : (float) $product->price;
+                            @endphp
                             <div class="d-flex align-items-center justify-content-between my-2">
                                 <div class="text-dark fw-bold" style="font-size: 14px;">
-                                    ${{ number_format($product->price, 2) }}
+                                    @if ($activeCurrency === 'MMK')
+                                        {{ number_format($convertedPrice, 0) }} MMK
+                                    @else
+                                        ${{ number_format($convertedPrice, 2) }}
+                                    @endif
                                 </div>
 
                                 <div class="input-group input-group-sm" style="width: 90px;">
@@ -182,13 +198,14 @@
                                         <button
                                             class="btn btn-success btn-sm w-100 rounded-pill fw-semibold text-white shadow-sm"
                                             style="font-size: 12px; padding: 5px;">
-                                            <i class="fa-solid fa-cart-shopping me-1"></i> Add to Cart
+                                            <i class="fa-solid fa-cart-shopping me-1"></i>
+                                            {{ __('messages.add_to_cart') }}
                                         </button>
                                     @else
                                         <button
                                             class="btn btn-secondary btn-sm w-100 rounded-pill fw-semibold text-white shadow-sm"
                                             style="font-size: 12px; padding: 5px;" disabled>
-                                            Out of Stock
+                                            {{ __('messages.out_of_stock') }}
                                         </button>
                                     @endif
                                 </div>
@@ -200,7 +217,8 @@
                                     <a href="{{ route('shop.show', $product) }}"
                                         class="text-dark text-decoration-none d-flex align-items-center justify-content-between">
                                         <span>
-                                            <i class="fa-solid fa-comments me-1 text-warning"></i> Comments
+                                            <i class="fa-solid fa-comments me-1 text-warning"></i>
+                                            {{ __('messages.comments') }}
                                         </span>
                                         <span class="text-muted fw-normal">({{ $product->comments->count() }})</span>
                                     </a>
@@ -213,7 +231,7 @@
                 <div class="col-12 text-center py-5">
                     <div class="text-muted py-5">
                         <i class="fa-solid fa-box-open fa-3x mb-3"></i>
-                        <h6>No watches available at the moment.</h6>
+                        <h6>{{ __('messages.no_watches_available') }}</h6>
                     </div>
                 </div>
             @endforelse
@@ -277,8 +295,8 @@
             if (maxStock === 0) {
                 Swal.fire({
                     icon: 'warning',
-                    title: 'Out of Stock',
-                    text: 'Sorry, this watch is currently out of stock.',
+                    title: "{{ __('messages.out_of_stock') }}",
+                    text: "{{ __('messages.sorry_out_of_stock_msg') }}",
                     confirmButtonColor: '#343a40',
                     timer: 2000
                 });
@@ -293,8 +311,9 @@
             } else {
                 Swal.fire({
                     icon: 'info',
-                    title: 'Stock Limit Reached',
-                    text: 'The requested quantity exceeds available stock (' + maxStock + ' units left).',
+                    title: "{{ __('messages.stock_limit_reached') }}",
+                    text: "{{ __('messages.stock_limit_exceeded_msg') }} (" + maxStock +
+                        " {{ __('messages.units_left') }}).",
                     confirmButtonColor: '#343a40'
                 });
             }
@@ -367,20 +386,21 @@
                         }
                     }
 
-                    let requestUrl = "{{ route('shop.index') }}" + (params.toString() ? '?' + params.toString() : '');
+                    let requestUrl = "{{ route('shop.index') }}" + (params.toString() ? '?' +
+                        params.toString() : '');
 
                     fetch(requestUrl, {
-                        headers: {
-                            'X-Requested-With': 'XMLHttpRequest'
-                        }
-                    })
-                    .then(response => response.text())
-                    .then(html => {
-                        document.querySelector('.product-grid-5').outerHTML = html;
-                        window.history.pushState({}, '', requestUrl);
-                        updateActiveFilters(requestUrl);
-                    })
-                    .catch(error => console.error('Error:', error));
+                            headers: {
+                                'X-Requested-With': 'XMLHttpRequest'
+                            }
+                        })
+                        .then(response => response.text())
+                        .then(html => {
+                            document.querySelector('.product-grid-5').outerHTML = html;
+                            window.history.pushState({}, '', requestUrl);
+                            updateActiveFilters(requestUrl);
+                        })
+                        .catch(error => console.error('Error:', error));
                 });
             });
 
@@ -393,48 +413,50 @@
                 let icon = wishlistBtn.querySelector('i');
 
                 fetch("{{ route('wishlist.store') }}", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "X-CSRF-TOKEN": "{{ csrf_token() }}",
-                        "X-Requested-With": "XMLHttpRequest"
-                    },
-                    body: JSON.stringify({ product_id: productId })
-                })
-                .then(response => response.json())
-                .then(data => {
-                    let wishlistCountEl = document.getElementById('wishlist-count');
-                    if (wishlistCountEl) {
-                        wishlistCountEl.textContent = data.wishlistCount;
-                    }
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-CSRF-TOKEN": "{{ csrf_token() }}",
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        body: JSON.stringify({
+                            product_id: productId
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        let wishlistCountEl = document.getElementById('wishlist-count');
+                        if (wishlistCountEl) {
+                            wishlistCountEl.textContent = data.wishlistCount;
+                        }
 
-                    if (data.status === 'added') {
-                        icon.classList.remove('fa-regular', 'text-dark', 'text-white');
-                        icon.classList.add('fa-solid', 'text-danger');
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Added to Wishlist',
-                            text: data.message,
-                            showConfirmButton: false,
-                            timer: 1200,
-                            toast: true,
-                            position: 'top-end'
-                        });
-                    } else {
-                        icon.classList.remove('fa-solid', 'text-danger');
-                        icon.classList.add('fa-regular', 'text-dark');
-                        Swal.fire({
-                            icon: 'info',
-                            title: 'Removed from Wishlist',
-                            text: data.message,
-                            showConfirmButton: false,
-                            timer: 1200,
-                            toast: true,
-                            position: 'top-end'
-                        });
-                    }
-                })
-                .catch(error => console.error('Error:', error));
+                        if (data.status === 'added') {
+                            icon.classList.remove('fa-regular', 'text-dark', 'text-white');
+                            icon.classList.add('fa-solid', 'text-danger');
+                            Swal.fire({
+                                icon: 'success',
+                                title: "{{ __('messages.added_to_wishlist') }}",
+                                text: data.message,
+                                showConfirmButton: false,
+                                timer: 1200,
+                                toast: true,
+                                position: 'top-end'
+                            });
+                        } else {
+                            icon.classList.remove('fa-solid', 'text-danger');
+                            icon.classList.add('fa-regular', 'text-dark');
+                            Swal.fire({
+                                icon: 'info',
+                                title: "{{ __('messages.removed_from_wishlist') }}",
+                                text: data.message,
+                                showConfirmButton: false,
+                                timer: 1200,
+                                toast: true,
+                                position: 'top-end'
+                            });
+                        }
+                    })
+                    .catch(error => console.error('Error:', error));
             });
 
             window.addEventListener('popstate', function() {
@@ -448,33 +470,33 @@
                     let formData = new FormData(this);
 
                     fetch("{{ route('cart.store') }}", {
-                        method: "POST",
-                        headers: {
-                            "X-CSRF-TOKEN": "{{ csrf_token() }}",
-                            "X-Requested-With": "XMLHttpRequest",
-                            "Accept": "application/json"
-                        },
-                        body: formData
-                    })
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.success) {
-                            let cartCountEl = document.getElementById('cart-count');
-                            if (cartCountEl) {
-                                cartCountEl.textContent = data.cartCount;
+                            method: "POST",
+                            headers: {
+                                "X-CSRF-TOKEN": "{{ csrf_token() }}",
+                                "X-Requested-With": "XMLHttpRequest",
+                                "Accept": "application/json"
+                            },
+                            body: formData
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                let cartCountEl = document.getElementById('cart-count');
+                                if (cartCountEl) {
+                                    cartCountEl.textContent = data.cartCount;
+                                }
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: "{{ __('messages.added_to_cart') }}",
+                                    text: data.message,
+                                    showConfirmButton: false,
+                                    timer: 1500,
+                                    toast: true,
+                                    position: 'top-end'
+                                });
                             }
-                            Swal.fire({
-                                icon: 'success',
-                                title: 'Added to Cart',
-                                text: data.message,
-                                showConfirmButton: false,
-                                timer: 1500,
-                                toast: true,
-                                position: 'top-end'
-                            });
-                        }
-                    })
-                    .catch(error => console.error('Error:', error));
+                        })
+                        .catch(error => console.error('Error:', error));
                 });
             });
         });

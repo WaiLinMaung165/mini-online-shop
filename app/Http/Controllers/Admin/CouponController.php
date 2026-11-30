@@ -14,7 +14,13 @@ class CouponController extends Controller
     public function index()
     {
         $coupons = Coupon::latest()->paginate(7);
-        return view('admin.coupons.index', compact('coupons'));
+
+        $currency = strtoupper((string) session('currency', 'USD'));
+        $exchangeRate = (float) (function_exists('get_usd_to_mmk_rate')
+            ? get_usd_to_mmk_rate()
+            : config('shop.usd_to_mmk_rate', 3665));
+
+        return view('admin.coupons.index', compact('coupons', 'currency', 'exchangeRate'));
     }
 
     /**
@@ -45,6 +51,7 @@ class CouponController extends Controller
             'min_spend' => $request->min_spend,
             'expires_at' => $request->expires_at,
         ]);
+
         return redirect()->route('admin.coupons.index')->with('success', 'Coupon created successfully.');
     }
 
@@ -84,6 +91,7 @@ class CouponController extends Controller
             'min_spend' => $request->min_spend,
             'expires_at' => $request->expires_at,
         ]);
+
         return redirect()->route('admin.coupons.index')->with('success', 'Coupon updated successfully.');
     }
 
@@ -93,6 +101,7 @@ class CouponController extends Controller
     public function destroy(Coupon $coupon)
     {
         $coupon->delete();
+
         return redirect()->route('admin.coupons.index')->with('success', 'Coupon deleted successfully.');
     }
 }
